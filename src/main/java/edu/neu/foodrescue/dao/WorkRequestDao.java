@@ -8,6 +8,8 @@ import edu.neu.foodrescue.model.workrequest.FoodClaimRequest;
 import edu.neu.foodrescue.model.workrequest.FoodItemRequest;
 import edu.neu.foodrescue.model.workrequest.FoodNeedRequest;
 import edu.neu.foodrescue.model.workrequest.WorkRequest;
+import edu.neu.foodrescue.util.Formats;
+import java.time.LocalDate;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -22,8 +24,9 @@ public class WorkRequestDao extends BaseDao<WorkRequest> {
     private static final String SELECT =
             "SELECT w.*, s.full_name AS sender_name, r.full_name AS receiver_name, "
             + "f.name AS food_name, f.quantity AS food_qty, f.unit AS food_unit, "
-            + "f.pickup_deadline AS food_deadline, so.name AS supplier_name, "
-            + "n.category AS need_category, n.quantity AS need_qty, "
+            + "f.pickup_deadline AS food_deadline, f.category AS food_category, so.name AS supplier_name, "
+            + "n.category AS need_category, n.quantity AS need_qty, n.description AS need_desc, "
+            + "n.needed_by AS need_by, "
             + "c.name AS charity_name "
             + "FROM work_request w "
             + "JOIN user_account s ON s.id = w.sender_id "
@@ -54,9 +57,12 @@ public class WorkRequestDao extends BaseDao<WorkRequest> {
             fr.setFoodUnit(rs.getString("food_unit"));
             fr.setFoodDeadline(getTime(rs, "food_deadline"));
             fr.setSupplierOrgName(rs.getString("supplier_name"));
+            String foodCat = rs.getString("food_category");
+            fr.setFoodCategory(foodCat == null ? null : FoodCategory.valueOf(foodCat));
         }
         if (w instanceof ClaimApprovalRequest ca) {
             ca.setCharityOrgId(getNullableInt(rs, "charity_org_id"));
+            ca.setCharityOrgName(rs.getString("charity_name"));
             ca.setPickupTime(getTime(rs, "pickup_time"));
         } else if (w instanceof FoodClaimRequest fc) {
             fc.setCharityOrgId(getNullableInt(rs, "charity_org_id"));
@@ -68,8 +74,11 @@ public class WorkRequestDao extends BaseDao<WorkRequest> {
             fn.setCharityOrgName(rs.getString("charity_name"));
             String cat = rs.getString("need_category");
             if (cat != null) {
-                fn.setFoodNeedSummary(rs.getDouble("need_qty") + " x " + FoodCategory.valueOf(cat));
+                fn.setFoodNeedSummary(Formats.qty(rs.getDouble("need_qty")) + " x " + FoodCategory.valueOf(cat));
             }
+            fn.setNeedDescription(rs.getString("need_desc"));
+            java.sql.Date by = rs.getDate("need_by");
+            fn.setNeededBy(by == null ? null : by.toLocalDate());
         }
         return w;
     }
@@ -158,6 +167,21 @@ public class WorkRequestDao extends BaseDao<WorkRequest> {
         return query(SELECT + "WHERE w.charity_org_id = ? ORDER BY w.request_date DESC", ps -> ps.setInt(1, orgId));
     }
 
+    /** Every request involving any charity organization of the given enterprise (for tracking). */
+    public List<WorkRequest> findByCharityEnterprise(int enterpriseId) {
+        return query(SELECT + "WHERE c.enterprise_id = ? ORDER BY w.request_date DESC", ps -> ps.setInt(1, enterpriseId));
+    }
+
+    public List<WorkRequest> findByFoodNeed(int foodNeedId) {
+        return query(SELECT + "WHERE w.food_need_id = ? ORDER BY w.request_date DESC", ps -> ps.setInt(1, foodNeedId));
+    }
+
+    /** Requests (any type) about one food item that are still pending or accepted. */
+    public List<WorkRequest> findOpenByFoodItem(int foodItemId) {
+        return query(SELECT + "WHERE w.food_item_id = ? AND w.status IN ('PENDING', 'ACCEPTED') "
+                + "ORDER BY w.request_date", ps -> ps.setInt(1, foodItemId));
+    }
+
     @Override
     public boolean update(WorkRequest w) {
         return execute("UPDATE work_request SET food_item_id = ?, food_need_id = ?, charity_org_id = ?, "
@@ -176,6 +200,16 @@ public class WorkRequestDao extends BaseDao<WorkRequest> {
         return execute("UPDATE work_request w JOIN food_item f ON f.id = w.food_item_id "
                 + "SET w.status = 'EXPIRED', w.resolve_date = ? "
                 + "WHERE f.status = 'EXPIRED' AND w.status IN ('PENDING', 'ACCEPTED')", ps -> ps.setTimestamp(1, now()));
+    }
+
+    /** Expires pending food-need requests whose needed-by date has passed. */
+    public int expireForPastNeeds() {
+        return execute("UPDATE work_request w JOIN food_need n ON n.id = w.food_need_id "
+                + "SET w.status = 'EXPIRED', w.resolve_date = ? "
+                + "WHERE n.needed_by < ? AND w.status = 'PENDING'", ps -> {
+            ps.setTimestamp(1, now());
+            ps.setDate(2, java.sql.Date.valueOf(LocalDate.now()));
+        });
     }
 
     @Override

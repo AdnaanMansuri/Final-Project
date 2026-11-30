@@ -42,7 +42,7 @@ public class RequestInboxPanel extends JPanel implements Refreshable {
     private final RequestAction rejectAction;
 
     private final DefaultTableModel model;
-    private final JTable table;
+    private final DataTable table;
     private final JCheckBox pendingOnly = new JCheckBox("Show pending only", true);
     private final JButton approveButton;
     private final JButton rejectButton = UIStyle.dangerButton("Reject");
@@ -58,21 +58,23 @@ public class RequestInboxPanel extends JPanel implements Refreshable {
         this.details = details;
         this.approveAction = approveAction;
         this.rejectAction = rejectAction;
-        approveButton = UIStyle.primaryButton(approveLabel);
+        approveButton = UIStyle.primaryButton(approveLabel == null ? "Approve" : approveLabel);
+        boolean readOnly = approveAction == null || rejectAction == null;
+        pendingOnly.setSelected(!readOnly);
 
         setBackground(UIStyle.BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
-        model = new DefaultTableModel(new String[]{"ID", "Request", detailsHeader, "From", "Status", "Sent", "Notes"}, 0) {
+        model = new DefaultTableModel(new String[]{"ID", "Type", "Request", detailsHeader, "From", "Status", "Sent", "Notes"}, 0) {
             @Override
             public boolean isCellEditable(int r, int c) {
                 return false;
             }
         };
-        table = new JTable(model);
-        UIStyle.styleTable(table);
+        table = new DataTable(model);
+        table.setColumnWidths(45, 130, 230, 330, 110, 85, 115, 200);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.getColumnModel().getColumn(4).setCellRenderer(new StatusRenderer());
+        table.getColumnModel().getColumn(5).setCellRenderer(new StatusRenderer());
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && !reloading) {
                 updateButtons();
@@ -101,8 +103,16 @@ public class RequestInboxPanel extends JPanel implements Refreshable {
 
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
-        add(buttons, BorderLayout.SOUTH);
+        if (!readOnly) {
+            add(buttons, BorderLayout.SOUTH);
+        }
         refresh();
+    }
+
+    /** A tracking view: same table, no approve/reject buttons, shows all statuses by default. */
+    public static RequestInboxPanel readOnly(String title, String detailsHeader,
+                                             Supplier<List<WorkRequest>> loader, Function<WorkRequest, String> details) {
+        return new RequestInboxPanel(title, detailsHeader, null, loader, details, null, null);
     }
 
     @Override
@@ -127,7 +137,7 @@ public class RequestInboxPanel extends JPanel implements Refreshable {
                     continue;
                 }
                 shown.add(r);
-                model.addRow(new Object[]{r.getId(), r.getSummary(), details.apply(r), r.getSenderName(),
+                model.addRow(new Object[]{r.getId(), r.getType(), r.getSummary(), details.apply(r), r.getSenderName(),
                     r.getStatus(), Formats.dateTime(r.getRequestDate()), r.getMessage() == null ? "" : r.getMessage()});
             }
         } finally {
@@ -154,7 +164,7 @@ public class RequestInboxPanel extends JPanel implements Refreshable {
 
     private void act(boolean approve) {
         WorkRequest r = selected();
-        if (r == null) {
+        if (r == null || approveAction == null || rejectAction == null) {
             return;
         }
         String note = Dialogs.askText(this, approve

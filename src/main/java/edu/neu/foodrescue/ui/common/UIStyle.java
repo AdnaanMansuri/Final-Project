@@ -81,6 +81,7 @@ public final class UIStyle {
         JLabel l = new JLabel(text);
         l.setFont(TITLE);
         l.setForeground(PRIMARY_DARK);
+        l.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8)); // bold text renders a little wider than measured
         return l;
     }
 
@@ -88,6 +89,7 @@ public final class UIStyle {
         JLabel l = new JLabel(text);
         l.setFont(SUBTITLE);
         l.setForeground(PRIMARY_DARK);
+        l.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
         return l;
     }
 

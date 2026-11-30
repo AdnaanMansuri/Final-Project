@@ -1,5 +1,6 @@
 package edu.neu.foodrescue.model.workrequest;
 
+import edu.neu.foodrescue.model.enums.FoodCategory;
 import java.time.LocalDateTime;
 
 /** Shared parent for the requests that are about one food item (WR1, WR2, WR3). */
@@ -12,6 +13,7 @@ public abstract class FoodItemRequest extends WorkRequest {
     private String foodUnit;
     private LocalDateTime foodDeadline;
     private String supplierOrgName;
+    private FoodCategory foodCategory;
 
     /** e.g. "12 loaves" */
     public String getFoodAmount() {
@@ -34,4 +36,6 @@ public abstract class FoodItemRequest extends WorkRequest {
     public void setFoodDeadline(LocalDateTime foodDeadline) { this.foodDeadline = foodDeadline; }
     public String getSupplierOrgName() { return supplierOrgName; }
     public void setSupplierOrgName(String supplierOrgName) { this.supplierOrgName = supplierOrgName; }
+    public FoodCategory getFoodCategory() { return foodCategory; }
+    public void setFoodCategory(FoodCategory foodCategory) { this.foodCategory = foodCategory; }
 }
