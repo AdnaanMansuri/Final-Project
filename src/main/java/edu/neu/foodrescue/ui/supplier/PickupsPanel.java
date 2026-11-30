@@ -6,6 +6,7 @@ import edu.neu.foodrescue.model.UserAccount;
 import edu.neu.foodrescue.model.enums.FoodStatus;
 import edu.neu.foodrescue.model.workrequest.FoodClaimRequest;
 import edu.neu.foodrescue.service.FoodListingService;
+import edu.neu.foodrescue.ui.common.DataTable;
 import edu.neu.foodrescue.ui.common.Dialogs;
 import edu.neu.foodrescue.ui.common.Refreshable;
 import edu.neu.foodrescue.ui.common.UIStyle;
@@ -37,7 +38,7 @@ public class PickupsPanel extends JPanel implements Refreshable {
             return false;
         }
     };
-    private final JTable table = new JTable(model);
+    private final JTable table = new DataTable(model);
     private final JButton pickedUpButton = UIStyle.primaryButton("Mark as Picked Up");
     private List<FoodItem> items = new ArrayList<>();
     private boolean reloading;

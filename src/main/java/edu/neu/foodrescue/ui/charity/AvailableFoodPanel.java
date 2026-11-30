@@ -11,6 +11,7 @@ import edu.neu.foodrescue.model.workrequest.FoodClaimRequest;
 import edu.neu.foodrescue.model.workrequest.FoodItemRequest;
 import edu.neu.foodrescue.model.workrequest.WorkRequest;
 import edu.neu.foodrescue.service.ClaimService;
+import edu.neu.foodrescue.ui.common.DataTable;
 import edu.neu.foodrescue.ui.common.Dialogs;
 import edu.neu.foodrescue.ui.common.FormBuilder;
 import edu.neu.foodrescue.ui.common.Refreshable;
@@ -65,7 +66,7 @@ public class AvailableFoodPanel extends JPanel implements Refreshable {
             return false;
         }
     };
-    private final JTable table = new JTable(model);
+    private final DataTable table = new DataTable(model);
     private final JButton claimButton = UIStyle.primaryButton("Claim selected...");
     private final JLabel countLabel = UIStyle.muted(" ");
 
@@ -88,7 +89,7 @@ public class AvailableFoodPanel extends JPanel implements Refreshable {
         allergenFilter.addActionListener(e -> fillTable());
         allergenFilter.setToolTipText("Hide items whose allergens mention this word, e.g. nuts. Press Enter.");
 
-        UIStyle.styleTable(table);
+        table.setColumnWidths(40, 170, 110, 90, 140, 110, 125, 75, 150);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setDefaultRenderer(Object.class, new UrgencyRowRenderer<FoodItem>(
                 row -> row >= 0 && row < shown.size() ? shown.get(row) : null, f -> true));
@@ -150,12 +151,12 @@ public class AvailableFoodPanel extends JPanel implements Refreshable {
             }
             String progress = null;
             if (r instanceof ClaimApprovalRequest && r.getStatus() == RequestStatus.PENDING) {
-                progress = "Waiting for your manager";
+                progress = "With your manager";
             } else if (r instanceof FoodClaimRequest) {
-                progress = r.getStatus() == RequestStatus.PENDING ? "Sent to supplier" : "Accepted - pick up";
+                progress = r.getStatus() == RequestStatus.PENDING ? "Sent to supplier" : "Accepted: pick up";
             }
             if (progress != null) {
-                map.merge(fr.getFoodItemId(), progress, (oldV, newV) -> newV.startsWith("Waiting") ? oldV : newV);
+                map.merge(fr.getFoodItemId(), progress, (oldV, newV) -> newV.startsWith("With") ? oldV : newV);
             }
         }
         return map;

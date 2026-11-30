@@ -44,7 +44,7 @@ public abstract class CrudPanel<T> extends JPanel implements Refreshable {
                 return false;
             }
         };
-        table = new JTable(model);
+        table = new DataTable(model);
         UIStyle.styleTable(table);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     }

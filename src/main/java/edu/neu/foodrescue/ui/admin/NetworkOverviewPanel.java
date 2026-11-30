@@ -11,6 +11,7 @@ import edu.neu.foodrescue.model.Organization;
 import edu.neu.foodrescue.model.UserAccount;
 import edu.neu.foodrescue.model.enums.FoodStatus;
 import edu.neu.foodrescue.model.enums.RequestStatus;
+import edu.neu.foodrescue.ui.common.DataTable;
 import edu.neu.foodrescue.ui.common.Dialogs;
 import edu.neu.foodrescue.ui.common.Refreshable;
 import edu.neu.foodrescue.ui.common.StatCard;
@@ -76,7 +77,7 @@ public class NetworkOverviewPanel extends JPanel implements Refreshable {
         north.add(top, BorderLayout.NORTH);
         north.add(cards, BorderLayout.CENTER);
 
-        JTable table = new JTable(model);
+        JTable table = new DataTable(model);
         UIStyle.styleTable(table);
         JPanel center = new JPanel(new BorderLayout(0, 8));
         center.setOpaque(false);

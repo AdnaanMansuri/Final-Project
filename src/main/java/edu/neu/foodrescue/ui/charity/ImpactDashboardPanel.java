@@ -12,6 +12,7 @@ import edu.neu.foodrescue.model.workrequest.ClaimApprovalRequest;
 import edu.neu.foodrescue.model.workrequest.FoodClaimRequest;
 import edu.neu.foodrescue.model.workrequest.WorkRequest;
 import edu.neu.foodrescue.ui.common.BarChartPanel;
+import edu.neu.foodrescue.ui.common.DataTable;
 import edu.neu.foodrescue.ui.common.Dialogs;
 import edu.neu.foodrescue.ui.common.Refreshable;
 import edu.neu.foodrescue.ui.common.StatCard;
@@ -91,7 +92,7 @@ public class ImpactDashboardPanel extends JPanel implements Refreshable {
         north.add(cards, BorderLayout.CENTER);
 
         JPanel chartBox = box("Units rescued by food category", new JScrollPane(chart));
-        JTable table = new JTable(model);
+        JTable table = new DataTable(model);
         UIStyle.styleTable(table);
         JPanel tableBox = box("Recent rescues", new JScrollPane(table));
         JPanel center = new JPanel(new GridLayout(1, 2, 12, 0));
