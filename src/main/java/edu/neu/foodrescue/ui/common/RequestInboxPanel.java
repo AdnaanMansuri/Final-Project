@@ -58,7 +58,9 @@ public class RequestInboxPanel extends JPanel implements Refreshable {
         this.details = details;
         this.approveAction = approveAction;
         this.rejectAction = rejectAction;
-        approveButton = UIStyle.primaryButton(approveLabel);
+        approveButton = UIStyle.primaryButton(approveLabel == null ? "Approve" : approveLabel);
+        boolean readOnly = approveAction == null || rejectAction == null;
+        pendingOnly.setSelected(!readOnly);
 
         setBackground(UIStyle.BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
@@ -101,8 +103,16 @@ public class RequestInboxPanel extends JPanel implements Refreshable {
 
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
-        add(buttons, BorderLayout.SOUTH);
+        if (!readOnly) {
+            add(buttons, BorderLayout.SOUTH);
+        }
         refresh();
+    }
+
+    /** A tracking view: same table, no approve/reject buttons, shows all statuses by default. */
+    public static RequestInboxPanel readOnly(String title, String detailsHeader,
+                                             Supplier<List<WorkRequest>> loader, Function<WorkRequest, String> details) {
+        return new RequestInboxPanel(title, detailsHeader, null, loader, details, null, null);
     }
 
     @Override
@@ -154,7 +164,7 @@ public class RequestInboxPanel extends JPanel implements Refreshable {
 
     private void act(boolean approve) {
         WorkRequest r = selected();
-        if (r == null) {
+        if (r == null || approveAction == null || rejectAction == null) {
             return;
         }
         String note = Dialogs.askText(this, approve
