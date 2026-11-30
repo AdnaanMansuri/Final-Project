@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 public class ClaimApprovalRequest extends FoodItemRequest {
 
     private Integer charityOrgId;
+    private String charityOrgName;
     private LocalDateTime pickupTime;
 
     @Override
@@ -22,6 +23,8 @@ public class ClaimApprovalRequest extends FoodItemRequest {
 
     public Integer getCharityOrgId() { return charityOrgId; }
     public void setCharityOrgId(Integer charityOrgId) { this.charityOrgId = charityOrgId; }
+    public String getCharityOrgName() { return charityOrgName; }
+    public void setCharityOrgName(String charityOrgName) { this.charityOrgName = charityOrgName; }
     public LocalDateTime getPickupTime() { return pickupTime; }
     public void setPickupTime(LocalDateTime pickupTime) { this.pickupTime = pickupTime; }
 }

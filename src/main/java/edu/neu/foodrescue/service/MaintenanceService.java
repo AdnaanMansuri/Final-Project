@@ -13,6 +13,7 @@ public class MaintenanceService {
     public int expireOverdueItems() {
         int expired = foodDao.expireOverdue();
         requestDao.expireForExpiredFood();
+        requestDao.expireForPastNeeds();
         return expired;
     }
 }
