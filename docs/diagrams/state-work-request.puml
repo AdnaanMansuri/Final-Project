@@ -1,0 +1,35 @@
+@startuml state-work-request
+!pragma layout smetana
+skinparam defaultFontName "Segoe UI"
+skinparam state {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+  ArrowColor #424242
+}
+title WorkRequest - State Machine (work_request.status, shared by WR1-WR4)
+
+state PENDING : in the receiver's inbox
+state ACCEPTED : approved by the receiver
+state COMPLETED : work finished
+state REJECTED : reason stored in notes
+state EXPIRED : food or need ran out of time
+
+[*] --> PENDING : sender creates request
+PENDING --> ACCEPTED : approve(note)
+PENDING --> REJECTED : reject(reason)\nor another charity's claim won (WR2/WR3)
+ACCEPTED --> COMPLETED : complete()\nWR3: food picked up
+PENDING --> EXPIRED : [food expired / need date passed]
+ACCEPTED --> EXPIRED : [food expired]
+
+COMPLETED --> [*]
+REJECTED --> [*]
+EXPIRED --> [*]
+
+note right of ACCEPTED
+  Side effects (service layer):
+  WR1 accepted -> food AVAILABLE
+  WR2 accepted -> new WR3 to supplier
+  WR3 accepted -> food CLAIMED
+  WR4 accepted -> "we can help"
+end note
+@enduml

@@ -1,0 +1,39 @@
+@startuml state-food-item
+!pragma layout smetana
+skinparam defaultFontName "Segoe UI"
+skinparam state {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+  ArrowColor #424242
+}
+title FoodItem - State Machine (food_item.status)
+
+state "PENDING_APPROVAL" as PENDING : waiting for Supplier Manager
+state "AVAILABLE" as AVAILABLE : visible to all charities\n(red / amber / green by time left)
+state "CLAIMED" as CLAIMED : reserved for one charity\nwaiting for pickup
+state "PICKED_UP" as PICKED : rescued - counts on\nImpact Dashboard
+state "REJECTED" as REJECTED : manager gave a reason
+state "EXPIRED" as EXPIRED : pickup deadline passed
+
+[*] --> PENDING : Store Staff posts item\n/ send WR1
+PENDING --> AVAILABLE : Supplier Manager approves WR1
+PENDING --> REJECTED : Supplier Manager rejects WR1
+REJECTED --> PENDING : Store Staff edits\n/ send new WR1
+AVAILABLE --> PENDING : Store Staff edits\n/ send new WR1
+AVAILABLE --> CLAIMED : Supplier Manager accepts WR3\n/ reject competing claims
+CLAIMED --> PICKED : Store Staff marks picked up\n/ complete WR3
+
+PENDING --> EXPIRED : [deadline passed]
+AVAILABLE --> EXPIRED : [deadline passed]
+CLAIMED --> EXPIRED : [deadline passed]
+
+PICKED --> [*]
+EXPIRED --> [*] : Store Staff deletes
+REJECTED --> [*] : Store Staff deletes
+note right of REJECTED
+  Store Staff can delete a listing in
+  any state except CLAIMED / PICKED_UP
+  (a charity is relying on it).
+  CLAIMED and PICKED_UP are locked.
+end note
+@enduml
