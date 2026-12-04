@@ -70,8 +70,8 @@ public class FoodNeedsPanel extends CrudPanel<FoodNeed> {
                 .add("Quantity *", quantityField)
                 .add("Description", descriptionField)
                 .add("Needed by *", neededBySpinner)
-                .addFull(UIStyle.muted("<html>e.g. \"30 kg vegetables for Friday soup kitchen\". "
-                        + "New needs are sent to every supplier enterprise.</html>"))
+                .addFull(UIStyle.hint("e.g. \"30 kg vegetables for Friday soup kitchen\". "
+                        + "New needs are sent to every supplier enterprise."))
                 .build();
     }
 

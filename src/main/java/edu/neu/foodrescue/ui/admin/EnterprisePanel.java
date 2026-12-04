@@ -56,15 +56,15 @@ public class EnterprisePanel extends CrudPanel<Enterprise> {
                 .add("Name *", nameField)
                 .add("Type *", typeCombo)
                 .addFull(contributionLabel)
-                .addFull(UIStyle.muted("<html>The type cannot change after creation, because it decides "
-                        + "which organizations and roles belong to the enterprise.</html>"))
+                .addFull(UIStyle.hint("The type cannot change after creation, because it decides "
+                        + "which organizations and roles belong to the enterprise."))
                 .build();
     }
 
     private void showContribution() {
         EnterpriseType t = (EnterpriseType) typeCombo.getSelectedItem();
         if (t != null) {
-            contributionLabel.setText("<html><i>" + Enterprise.of(0, "", t).getContribution() + "</i></html>");
+            contributionLabel.setText("<html><div style='width:260px'><i>" + Enterprise.of(0, "", t).getContribution() + "</i></div></html>");
         }
     }
 

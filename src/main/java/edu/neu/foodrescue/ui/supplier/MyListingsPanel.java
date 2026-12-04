@@ -78,8 +78,8 @@ public class MyListingsPanel extends CrudPanel<FoodItem> {
                 .add("Allergens", allergensField)
                 .add("Pickup by *", deadlineSpinner)
                 .addFull(statusLabel)
-                .addFull(UIStyle.muted("<html>New and edited listings go to your Supplier Manager "
-                        + "for approval before charities can see them.</html>"))
+                .addFull(UIStyle.hint("New and edited listings go to your Supplier Manager "
+                        + "for approval before charities can see them."))
                 .build();
     }
 
