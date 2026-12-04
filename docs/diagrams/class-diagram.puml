@@ -1,22 +1,27 @@
 @startuml class-diagram
 !pragma layout smetana
+skinparam defaultFontName "Segoe UI"
 skinparam classAttributeIconSize 0
 skinparam class {
   BackgroundColor #FAFAFA
   BorderColor #2E7D32
   ArrowColor #424242
+  HeaderBackgroundColor #E8F5E9
+}
+skinparam package {
+  BorderColor #9E9E9E
+  FontColor #1B5E20
 }
 hide empty members
-title Last-Minute Food Rescue Network - Class Diagram
+title Last-Minute Food Rescue Network - Domain Class Diagram
 
 package "model" {
-
   abstract class Enterprise {
     - id : int
     - name : String
     + {abstract} getType() : EnterpriseType
     + {abstract} getContribution() : String
-    + accepts(orgType : OrganizationType) : boolean
+    + accepts(t : OrganizationType) : boolean
     + {static} of(id, name, type) : Enterprise
   }
   class SupplierEnterprise
@@ -41,11 +46,6 @@ package "model" {
     + getRole() : Role
   }
 
-  interface Approvable {
-    + approve(note : String)
-    + reject(reason : String)
-  }
-
   interface Expirable {
     + getDeadline() : LocalDateTime
     + isExpired() : boolean
@@ -53,10 +53,13 @@ package "model" {
     + getUrgency() : Urgency
   }
 
+  interface Approvable {
+    + approve(note : String)
+    + reject(reason : String)
+  }
+
   class FoodItem {
     - id : int
-    - supplierOrgId : int
-    - postedById : int
     - name : String
     - category : FoodCategory
     - quantity : double
@@ -69,7 +72,6 @@ package "model" {
 
   class FoodNeed {
     - id : int
-    - charityOrgId : int
     - category : FoodCategory
     - quantity : double
     - description : String
@@ -107,22 +109,29 @@ package "model.workrequest" {
     + {abstract} getType() : RequestType
     + {abstract} getSummary() : String
     + {abstract} isInterEnterprise() : boolean
+    + {static} of(type : RequestType) : WorkRequest
   }
   abstract class FoodItemRequest {
     - foodItemId : Integer
+    - foodQuantity : double
+    - foodUnit : String
+    - foodDeadline : LocalDateTime
+    - foodCategory : FoodCategory
+    + getFoodAmount() : String
   }
-  class "DonationListingRequest\n(WR1 - intra)" as DonationListingRequest
-  class "ClaimApprovalRequest\n(WR2 - intra)" as ClaimApprovalRequest {
+  class "DonationListingRequest\n<b>WR1</b> intra-enterprise" as DonationListingRequest
+  class "ClaimApprovalRequest\n<b>WR2</b> intra-enterprise" as ClaimApprovalRequest {
     - charityOrgId : Integer
     - pickupTime : LocalDateTime
   }
-  class "FoodClaimRequest\n(WR3 - inter)" as FoodClaimRequest {
+  class "FoodClaimRequest\n<b>WR3</b> inter-enterprise" as FoodClaimRequest {
     - charityOrgId : Integer
     - pickupTime : LocalDateTime
   }
-  class "FoodNeedRequest\n(WR4 - inter)" as FoodNeedRequest {
+  class "FoodNeedRequest\n<b>WR4</b> inter-enterprise" as FoodNeedRequest {
     - foodNeedId : Integer
     - charityOrgId : Integer
+    - neededBy : LocalDate
   }
 }
 
@@ -144,13 +153,6 @@ package "model.enums" {
     CHARITY_MANAGER
     CHARITY_COORDINATOR
   }
-  enum FoodCategory {
-    BAKERY
-    PRODUCE
-    DAIRY
-    PREPARED_MEAL
-    PACKAGED
-  }
   enum FoodStatus {
     PENDING_APPROVAL
     AVAILABLE
@@ -159,12 +161,6 @@ package "model.enums" {
     EXPIRED
     REJECTED
   }
-  enum RequestType {
-    DONATION_LISTING
-    CLAIM_APPROVAL
-    FOOD_CLAIM
-    FOOD_NEED
-  }
   enum RequestStatus {
     PENDING
     ACCEPTED
@@ -172,32 +168,22 @@ package "model.enums" {
     COMPLETED
     EXPIRED
   }
-}
-
-package "dao" {
-  interface "Dao<T>" as Dao {
-    + create(t : T) : int
-    + findById(id : int) : T
-    + findAll() : List<T>
-    + update(t : T) : boolean
-    + delete(id : int) : boolean
+  enum RequestType {
+    WR1 DONATION_LISTING
+    WR2 CLAIM_APPROVAL
+    WR3 FOOD_CLAIM
+    WR4 FOOD_NEED
   }
-  class EnterpriseDao
-  class OrganizationDao
-  class UserAccountDao
-  class FoodItemDao
-  class FoodNeedDao
-  class WorkRequestDao
-}
-
-package "util" {
-  class DBConnection <<singleton>> {
-    + {static} getInstance() : DBConnection
-    + getConnection() : Connection
+  enum FoodCategory {
+    BAKERY
+    PRODUCE
+    DAIRY
+    PREPARED_MEAL
+    PACKAGED
   }
 }
 
-' --- inheritance ---
+' ---------- inheritance ----------
 Enterprise <|-- SupplierEnterprise
 Enterprise <|-- CharityEnterprise
 Role <|-- SystemAdminRole
@@ -211,26 +197,19 @@ FoodItemRequest <|-- ClaimApprovalRequest
 FoodItemRequest <|-- FoodClaimRequest
 WorkRequest <|-- FoodNeedRequest
 
-' --- interfaces ---
+' ---------- interfaces ----------
 Approvable <|.. WorkRequest
 Expirable <|.. FoodItem
 Expirable <|.. FoodNeed
-Dao <|.. EnterpriseDao
-Dao <|.. OrganizationDao
-Dao <|.. UserAccountDao
-Dao <|.. FoodItemDao
-Dao <|.. FoodNeedDao
-Dao <|.. WorkRequestDao
 
-' --- associations ---
-Enterprise "1" *-- "*" Organization
-Organization "1" o-- "*" UserAccount
-UserAccount ..> Role : creates via Role.of()
-Organization "1" -- "*" FoodItem : supplies >
-Organization "1" -- "*" FoodNeed : posts >
-FoodItemRequest --> "1" FoodItem
-FoodNeedRequest --> "1" FoodNeed
-WorkRequest --> "2" UserAccount : sender / receiver
-FoodItemDao ..> DBConnection
-WorkRequestDao ..> DBConnection
+' ---------- associations ----------
+Enterprise "1" *-- "0..*" Organization : contains >
+Organization "1" o-- "0..*" UserAccount : employs >
+UserAccount ..> Role : Role.of(roleType)
+Organization "1" -- "0..*" FoodItem : supplies >
+Organization "1" -- "0..*" FoodNeed : posts >
+FoodItemRequest "0..*" --> "1" FoodItem : about >
+FoodNeedRequest "0..*" --> "1" FoodNeed : about >
+WorkRequest --> "1 sender\n0..1 receiver" UserAccount
+WorkRequest ..> Enterprise : targetEnterprise
 @enduml
