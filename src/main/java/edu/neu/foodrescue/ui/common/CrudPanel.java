@@ -24,6 +24,8 @@ import javax.swing.table.DefaultTableModel;
  */
 public abstract class CrudPanel<T> extends JPanel implements Refreshable {
 
+    private static final int FORM_WIDTH = 400;
+
     private final DefaultTableModel model;
     protected final JTable table;
     private List<T> items = new ArrayList<>();
@@ -44,8 +46,13 @@ public abstract class CrudPanel<T> extends JPanel implements Refreshable {
                 return false;
             }
         };
-        table = new DataTable(model);
-        UIStyle.styleTable(table);
+        DataTable dataTable = new DataTable(model);
+        int[] widths = new int[columns.length];
+        for (int i = 0; i < columns.length; i++) {
+            widths[i] = "ID".equals(columns[i]) ? 40 : 140; // keep the ID column narrow
+        }
+        dataTable.setColumnWidths(widths);
+        table = dataTable;
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     }
 
@@ -111,12 +118,17 @@ public abstract class CrudPanel<T> extends JPanel implements Refreshable {
         left.add(new JScrollPane(table), BorderLayout.CENTER);
         add(left, BorderLayout.CENTER);
 
-        JPanel right = new JPanel(new BorderLayout(0, 12));
+        // Fixed width, natural height. (A fixed preferred size of 380x0 made the form invisible.)
+        JPanel right = new JPanel(new BorderLayout(0, 12)) {
+            @Override
+            public Dimension getPreferredSize() {
+                return new Dimension(FORM_WIDTH, super.getPreferredSize().height);
+            }
+        };
         right.setBackground(Color.WHITE);
         right.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(0xC8E6C9)),
                 BorderFactory.createEmptyBorder(16, 16, 16, 16)));
-        right.setPreferredSize(new Dimension(380, 0));
         right.add(UIStyle.subtitle("Details"), BorderLayout.NORTH);
         right.add(buildForm(), BorderLayout.CENTER);
 

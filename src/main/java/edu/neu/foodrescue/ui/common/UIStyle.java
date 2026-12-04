@@ -1,13 +1,16 @@
 package edu.neu.foodrescue.ui.common;
 
 import java.awt.Color;
-import java.awt.Cursor;
 import java.awt.Font;
+import java.awt.Insets;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.UIManager;
+import javax.swing.plaf.ColorUIResource;
+import javax.swing.plaf.FontUIResource;
+import javax.swing.plaf.metal.MetalLookAndFeel;
 import javax.swing.table.JTableHeader;
 
 /** One place for colors, fonts and component styling so every screen looks consistent. */
@@ -32,23 +35,28 @@ public final class UIStyle {
 
     private UIStyle() { }
 
-    /** Uses FlatLaf if it is on the classpath, otherwise Nimbus, otherwise the default look. */
+    /**
+     * Swing's built-in cross-platform Metal look and feel with a green theme.
+     * Standard JDK only - no third-party UI framework or look-and-feel library.
+     */
     public static void installLookAndFeel() {
-        String[] candidates = {
-            "com.formdev.flatlaf.FlatLightLaf",
-            "javax.swing.plaf.nimbus.NimbusLookAndFeel"
-        };
-        for (String laf : candidates) {
-            try {
-                UIManager.setLookAndFeel(laf);
-                break;
-            } catch (Exception ignored) {
-                // try next
-            }
+        try {
+            MetalLookAndFeel.setCurrentTheme(new GreenMetalTheme());
+            UIManager.setLookAndFeel(new MetalLookAndFeel());
+        } catch (Exception e) {
+            // keep the default look and feel; the app still works
         }
-        UIManager.put("Button.arc", 10);
-        UIManager.put("Component.arc", 8);
-        UIManager.put("TextComponent.arc", 8);
+        UIManager.put("TabbedPane.selected", new ColorUIResource(Color.WHITE));
+        UIManager.put("TabbedPane.contentAreaColor", new ColorUIResource(BACKGROUND));
+        UIManager.put("TabbedPane.focus", new ColorUIResource(BACKGROUND));
+        UIManager.put("TabbedPane.tabInsets", new Insets(6, 14, 6, 14));
+        UIManager.put("TabbedPane.font", new FontUIResource(BODY.deriveFont(Font.BOLD)));
+        UIManager.put("Table.focusCellHighlightBorder", BorderFactory.createEmptyBorder(1, 4, 1, 4));
+        UIManager.put("Table.cellNoFocusBorder", BorderFactory.createEmptyBorder(1, 4, 1, 4));
+        UIManager.put("OptionPane.messageFont", new FontUIResource(BODY));
+        UIManager.put("OptionPane.buttonFont", new FontUIResource(BODY));
+        UIManager.put("ToolTip.font", new FontUIResource(BODY));
+        UIManager.put("ToolTip.background", new ColorUIResource(0xFFFDE7));
     }
 
     public static JButton primaryButton(String text) {
@@ -64,17 +72,7 @@ public final class UIStyle {
     }
 
     private static JButton button(String text, Color bg, Color fg) {
-        JButton b = new JButton(text);
-        b.setBackground(bg);
-        b.setForeground(fg);
-        b.setFont(BODY.deriveFont(Font.BOLD));
-        b.setFocusPainted(false);
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        b.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(bg.equals(Color.WHITE) ? PRIMARY : bg),
-                BorderFactory.createEmptyBorder(7, 16, 7, 16)));
-        b.setOpaque(true);
-        return b;
+        return new StyledButton(text, bg, fg, bg.equals(Color.WHITE) ? PRIMARY : null);
     }
 
     public static JLabel title(String text) {
@@ -98,6 +96,11 @@ public final class UIStyle {
         l.setFont(SMALL);
         l.setForeground(TEXT_MUTED);
         return l;
+    }
+
+    /** Muted helper text that wraps to the width of a form instead of being cut off. */
+    public static JLabel hint(String text) {
+        return muted("<html><div style='width:260px'>" + text + "</div></html>");
     }
 
     public static void styleTable(JTable table) {

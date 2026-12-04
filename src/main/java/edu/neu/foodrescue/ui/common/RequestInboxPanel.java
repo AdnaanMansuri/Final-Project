@@ -72,7 +72,7 @@ public class RequestInboxPanel extends JPanel implements Refreshable {
             }
         };
         table = new DataTable(model);
-        table.setColumnWidths(45, 130, 230, 330, 110, 85, 115, 200);
+        table.setColumnWidths(45, 150, 230, 320, 110, 85, 115, 190);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.getColumnModel().getColumn(5).setCellRenderer(new StatusRenderer());
         table.getSelectionModel().addListSelectionListener(e -> {

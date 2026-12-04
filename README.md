@@ -50,7 +50,7 @@ Listings past their deadline (and needs past their date) expire automatically at
 
 ## Tech stack
 
-Java 17+, Swing, Maven (NetBeans), MySQL 8 in Docker, JDBC (MySQL Connector/J), FlatLaf.
+Java 17+, **Java Swing only** (standard JDK: Metal look and feel with a custom green theme, hand-painted buttons and a Java2D bar chart; no other UI framework or library), JDBC with MySQL Connector/J, MySQL 8 in Docker, Maven project for NetBeans.
 
 ## Setup
 
