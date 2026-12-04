@@ -67,10 +67,11 @@ To reset the database to the demo data: `docker compose down -v` then `docker co
 
 ## Tests
 
-`src/test/java` holds JUnit 5 integration tests that run against the Docker database
-(admin CRUD with cascade delete, the WR1 listing workflow, and the WR2 -> WR3 -> pickup and WR4 workflows,
-including competing claims). Run them with **Test Project** in NetBeans or `mvn test`.
-Each test deletes the rows it creates. If MySQL is not running the tests are skipped, not failed.
+`src/test/java` holds plain-Java integration checks (no test framework) that run against the Docker database:
+admin CRUD with cascade delete, the WR1 listing workflow, and the WR2 -> WR3 -> pickup and WR4 workflows,
+including competing claims. In NetBeans, right-click `RunAllChecks.java` and choose **Run File**;
+it prints PASS / FAIL for each check. Each check deletes the rows it creates.
+If MySQL is not running it prints SKIPPED.
 
 ## Demo accounts (password: `password123`)
 
@@ -100,5 +101,5 @@ src/main/java/edu/neu/foodrescue
   util/                 DBConnection (singleton), PasswordUtil, Validator
 database/schema.sql     tables + seed data
 docs/diagrams/          use case + class diagrams (PlantUML)
-src/test/java/          JUnit integration tests
+src/test/java/          plain-Java integration checks (RunAllChecks)
 ```
