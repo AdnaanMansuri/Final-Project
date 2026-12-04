@@ -22,13 +22,6 @@
             <artifactId>mysql-connector-j</artifactId>
             <version>8.4.0</version>
         </dependency>
-        <!-- Modern Swing look and feel (loaded by class name in UIStyle) -->
-        <dependency>
-            <groupId>com.formdev</groupId>
-            <artifactId>flatlaf</artifactId>
-            <version>3.4.1</version>
-            <scope>runtime</scope>
-        </dependency>
         <!-- Integration tests against the Docker MySQL (skipped automatically if it is not running) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
