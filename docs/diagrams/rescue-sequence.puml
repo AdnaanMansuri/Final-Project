@@ -1,0 +1,57 @@
+@startuml rescue-sequence
+skinparam defaultFontName "Segoe UI"
+skinparam sequence {
+  ParticipantBorderColor #2E7D32
+  ParticipantBackgroundColor #E8F5E9
+  ActorBorderColor #2E7D32
+  ActorBackgroundColor #E8F5E9
+  LifeLineBorderColor #9E9E9E
+  ArrowColor #424242
+  BoxBorderColor #9E9E9E
+}
+skinparam noteBackgroundColor #FFFDE7
+skinparam noteBorderColor #F9A825
+title One Food Rescue Across Two Enterprises (WR1 -> WR2 -> WR3 -> pickup)
+
+box "Food Supplier Enterprise" #F1F8E9
+  actor "Store Staff" as SS
+  actor "Supplier\nManager" as SM
+end box
+participant "Food Rescue Network\n(services + DAOs)" as SYS
+database "MySQL\n(Docker)" as DB
+box "Charity Enterprise" #FFF8E1
+  actor "Charity\nCoordinator" as CC
+  actor "Charity\nManager" as CM
+end box
+
+== WR1 Donation Listing (intra-enterprise) ==
+SS -> SYS : post 24 loaves, pickup by 6 pm
+SYS -> DB : INSERT food_item (PENDING_APPROVAL)\nINSERT work_request WR1
+SM -> SYS : approve WR1
+SYS -> DB : UPDATE WR1 = ACCEPTED\nUPDATE food_item = AVAILABLE
+
+== WR2 Claim Approval (intra-enterprise) ==
+CC -> SYS : browse available food, claim loaves\npickup 5:30 pm
+SYS -> DB : INSERT work_request WR2 (PENDING)
+CM -> SYS : approve WR2
+SYS -> DB : UPDATE WR2 = ACCEPTED\nINSERT work_request WR3 -> supplier enterprise
+
+== WR3 Food Claim (inter-enterprise) ==
+SM -> SYS : accept WR3
+SYS -> DB : UPDATE WR3 = ACCEPTED\nUPDATE food_item = CLAIMED\nREJECT other open claims on this item
+note over SM, CC : The two enterprises never talk directly:\nevery hand-off is a work request stored in MySQL.
+
+== Pickup ==
+CC -> SS : collects the food at 5:30 pm (in person)
+SS -> SYS : mark picked up
+SYS -> DB : UPDATE WR3 = COMPLETED\nUPDATE food_item = PICKED_UP
+CM -> SYS : open Impact Dashboard
+SYS -> DB : SELECT completed WR3 for this charity
+SYS --> CM : units rescued, meals, chart by category
+
+== WR4 Food Need (inter-enterprise, any time) ==
+CC -> SYS : post need: 30 kg produce by Friday
+SYS -> DB : INSERT food_need\nINSERT one WR4 per supplier enterprise
+SM -> SYS : "We can help" (accept WR4)
+SYS -> DB : UPDATE WR4 = ACCEPTED
+@enduml

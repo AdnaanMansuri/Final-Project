@@ -1,0 +1,107 @@
+@startuml architecture
+!pragma layout smetana
+allowmixing
+skinparam defaultFontName "Segoe UI"
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FAFAFA
+  BorderColor #2E7D32
+  ArrowColor #424242
+  HeaderBackgroundColor #E8F5E9
+  StereotypeFontColor #E65100
+}
+skinparam package {
+  BorderColor #9E9E9E
+  FontColor #1B5E20
+}
+skinparam legend {
+  BackgroundColor #FFFDE7
+  BorderColor #F9A825
+}
+hide empty members
+title Layered Architecture and Design Patterns
+
+package "1. UI layer - Java Swing (ui, ui.common)" as UI {
+  class MainFrame <<JFrame + CardLayout>> {
+    + showWorkArea(user)
+    + logout()
+  }
+  abstract class WorkAreaPanel <<Polymorphism>> {
+    5 subclasses, one per role
+  }
+  abstract class "CrudPanel<T>" as CrudPanel <<Template Method>> {
+    5 subclasses: Enterprise, Organization,
+    UserAccount, MyListings, FoodNeeds
+    --
+    # {abstract} loadItems() / readForm()
+    # {abstract} create() / update() / delete()
+  }
+  class RequestInboxPanel {
+    inbox for WR1-WR4
+    approve / reject actions
+  }
+}
+
+package "2. Service layer - business rules (service)" as SVC {
+  class FoodListingService <<WR1>>
+  class ClaimService <<WR2 + WR3>>
+  class FoodNeedService <<WR4>>
+  class AuthService
+  class MaintenanceService <<auto-expiry>>
+}
+
+package "3. Data access layer - JDBC (dao)" as DAOL {
+  interface "Dao<T>" as Dao {
+    create / findById / findAll
+    update / delete
+  }
+  abstract class "BaseDao<T>" as BaseDao <<DAO>> {
+    PreparedStatement helpers
+    # {abstract} mapRow(rs) : T
+  }
+  class "6 DAOs" as Daos {
+    Enterprise, Organization, UserAccount,
+    FoodItem, FoodNeed, WorkRequest
+  }
+}
+
+class DBConnection <<Singleton>> {
+  + {static} getInstance()
+  + getConnection() : Connection
+}
+
+database "MySQL 8 in Docker\n(food_rescue)" as DB
+
+MainFrame --> WorkAreaPanel : role.createWorkArea()
+WorkAreaPanel o-- CrudPanel : tabs
+WorkAreaPanel o-- RequestInboxPanel : tabs
+
+CrudPanel ..> FoodListingService
+CrudPanel ..> FoodNeedService
+RequestInboxPanel ..> ClaimService
+MainFrame ..> AuthService : login
+
+FoodListingService ..> Daos
+ClaimService ..> Daos
+FoodNeedService ..> Daos
+AuthService ..> Daos
+MaintenanceService ..> Daos
+
+Dao <|.. BaseDao
+BaseDao <|-- Daos
+BaseDao ..> DBConnection
+DBConnection ..> DB : JDBC (MySQL Connector/J)
+
+legend right
+  <b>Design patterns used</b>
+  <b>Template Method</b> - CrudPanel runs load / select / validate /
+  save / refresh / error handling; subclasses supply the steps.
+  <b>Factory Method</b> - Role.of(), Enterprise.of(), WorkRequest.of()
+  build the right subclass from a value stored in the database.
+  <b>Polymorphism</b> - role.createWorkArea() returns each role's
+  screen, so there is no if/else on roles.
+  <b>Singleton</b> - DBConnection holds the one JDBC configuration.
+  <b>DAO</b> - all SQL lives in the dao layer (PreparedStatement only).
+  <b>Layering</b> - UI never writes SQL; services hold the rules.
+endlegend
+@enduml

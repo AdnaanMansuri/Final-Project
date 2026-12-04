@@ -48,6 +48,31 @@ Listings past their deadline (and needs past their date) expire automatically at
 | Charity Manager | Claim Approvals (WR2), Impact Dashboard, Request Tracking, Coordinator Accounts |
 | Charity Coordinator | Available Food (filter + claim), Food Needs (CRUD), My Requests |
 
+## Design diagrams
+
+Sources are PlantUML files in [`docs/diagrams/`](docs/diagrams/) (rendered with the PlantUML jar
+bundled in the VS Code PlantUML extension: `java -jar plantuml.jar -tpng docs/diagrams/*.puml`).
+
+### Use case diagram
+![Use case diagram](docs/diagrams/use-case.png)
+
+### Domain class diagram
+![Class diagram](docs/diagrams/class-diagram.png)
+
+### Layered architecture and design patterns
+![Architecture](docs/diagrams/architecture.png)
+
+### One rescue across two enterprises (sequence)
+![Rescue sequence](docs/diagrams/rescue-sequence.png)
+
+### State machines
+| Food item | Work request (WR1-WR4) |
+|---|---|
+| ![Food item states](docs/diagrams/state-food-item.png) | ![Work request states](docs/diagrams/state-work-request.png) |
+
+### Data model (MySQL)
+![ER diagram](docs/diagrams/er-diagram.png)
+
 ## Tech stack
 
 Java 17+, **Java Swing only** (standard JDK: Metal look and feel with a custom green theme, hand-painted buttons and a Java2D bar chart; no other UI framework or library), JDBC with MySQL Connector/J, MySQL 8 in Docker, Maven project for NetBeans.

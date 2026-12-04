@@ -1,0 +1,101 @@
+@startuml er-diagram
+!pragma layout smetana
+skinparam defaultFontName "Segoe UI"
+skinparam class {
+  BackgroundColor #FAFAFA
+  BorderColor #2E7D32
+  ArrowColor #424242
+  HeaderBackgroundColor #E8F5E9
+}
+hide circle
+hide empty members
+skinparam linetype ortho
+title Data Model - MySQL schema food_rescue (database/schema.sql)
+
+entity "enterprise" as enterprise {
+  * id : INT <<PK>>
+  --
+  * name : VARCHAR(100) <<UNIQUE>>
+  * type : ENUM(SUPPLIER, CHARITY)
+  created_at : TIMESTAMP
+}
+
+entity "organization" as organization {
+  * id : INT <<PK>>
+  --
+  * enterprise_id : INT <<FK>>
+  * name : VARCHAR(100)
+  * type : ENUM(BAKERY, GROCERY_STORE,\n  FOOD_BANK, SHELTER)
+  address : VARCHAR(200)
+}
+
+entity "user_account" as user_account {
+  * id : INT <<PK>>
+  --
+  * username : VARCHAR(50) <<UNIQUE>>
+  * password_hash : VARCHAR(64)  (SHA-256)
+  * full_name : VARCHAR(100)
+  email : VARCHAR(100)
+  * role : ENUM(5 roles)
+  organization_id : INT <<FK>>  (NULL = System Admin)
+}
+
+entity "food_item" as food_item {
+  * id : INT <<PK>>
+  --
+  * supplier_org_id : INT <<FK>>
+  * posted_by : INT <<FK>>
+  * name : VARCHAR(100)
+  * category : ENUM(5 categories)
+  * quantity : DECIMAL(8,2)  CHECK > 0
+  * unit : VARCHAR(20)
+  allergens : VARCHAR(200)
+  * pickup_deadline : DATETIME
+  * status : ENUM(6 statuses)
+  created_at : TIMESTAMP
+}
+
+entity "food_need" as food_need {
+  * id : INT <<PK>>
+  --
+  * charity_org_id : INT <<FK>>
+  * category : ENUM(5 categories)
+  * quantity : DECIMAL(8,2)  CHECK > 0
+  description : VARCHAR(300)
+  * needed_by : DATE
+}
+
+entity "work_request" as work_request {
+  * id : INT <<PK>>
+  --
+  * type : ENUM(DONATION_LISTING, CLAIM_APPROVAL,\n  FOOD_CLAIM, FOOD_NEED)
+  * sender_id : INT <<FK>>
+  receiver_id : INT <<FK>>  (NULL = any admin)
+  target_enterprise_id : INT <<FK>>
+  food_item_id : INT <<FK>>  (WR1-WR3)
+  food_need_id : INT <<FK>>  (WR4)
+  charity_org_id : INT <<FK>>
+  pickup_time : DATETIME
+  * status : ENUM(PENDING, ACCEPTED,\n  REJECTED, COMPLETED, EXPIRED)
+  message : VARCHAR(300)
+  request_date : TIMESTAMP
+  resolve_date : DATETIME
+}
+
+enterprise ||--o{ organization : has
+organization ||--o{ user_account : employs
+organization ||--o{ food_item : supplies
+user_account ||--o{ food_item : posts
+organization ||--o{ food_need : posts
+user_account ||--o{ work_request : sends
+user_account |o--o{ work_request : receives
+enterprise |o--o{ work_request : targeted at
+food_item |o--o{ work_request : about
+food_need |o--o{ work_request : about
+organization |o--o{ work_request : for charity
+
+legend bottom
+  One table holds all 4 work-request types (single-table inheritance; "type" picks the Java subclass).
+  Deleting an enterprise cascades to its organizations, users, food and requests (ON DELETE CASCADE).
+endlegend
+@enduml
