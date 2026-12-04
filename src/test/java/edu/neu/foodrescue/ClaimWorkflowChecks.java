@@ -1,9 +1,9 @@
 package edu.neu.foodrescue;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static edu.neu.foodrescue.Check.assertEquals;
+import static edu.neu.foodrescue.Check.assertNotNull;
+import static edu.neu.foodrescue.Check.assertThrows;
+import static edu.neu.foodrescue.Check.assertTrue;
 
 import edu.neu.foodrescue.dao.OrganizationDao;
 import edu.neu.foodrescue.model.FoodItem;
@@ -24,16 +24,14 @@ import edu.neu.foodrescue.service.FoodNeedService;
 import edu.neu.foodrescue.util.PasswordUtil;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import org.junit.jupiter.api.Test;
 
 /** WR2 -> WR3 -> pickup across both enterprises, competing claims, and WR4 food needs. */
-class ClaimWorkflowTest extends DatabaseTestBase {
+public class ClaimWorkflowChecks extends DatabaseTestBase {
 
     private final ClaimService claims = new ClaimService();
     private final FoodNeedService needs = new FoodNeedService();
 
-    @Test
-    void competingClaimsAndPickup() {
+    public void competingClaimsAndPickup() {
         UserAccount shelterCoordinator = createShelterCoordinator();
         FoodItem f = postListing("bagels", FoodCategory.BAKERY, 20, "items", 5, true);
         int id = f.getId();
@@ -64,8 +62,7 @@ class ClaimWorkflowTest extends DatabaseTestBase {
         assertEquals(RequestStatus.COMPLETED, requestDao.findById(wr3a.getId()).getStatus());
     }
 
-    @Test
-    void claimOnFoodThatExpiredIsClosed() {
+    public void claimOnFoodThatExpiredIsClosed() {
         FoodItem f = postListing("milk", FoodCategory.DAIRY, 6, "liters", 3, true);
         ClaimApprovalRequest wr2 = claims.requestClaim(coordinator, f.getId(), LocalDateTime.now().plusHours(1), "");
         foodDao.updateStatus(f.getId(), FoodStatus.EXPIRED);
@@ -74,12 +71,11 @@ class ClaimWorkflowTest extends DatabaseTestBase {
         assertEquals(RequestStatus.REJECTED, requestDao.findById(wr2.getId()).getStatus());
     }
 
-    @Test
-    void foodNeedBroadcastRespondUpdateDelete() {
+    public void foodNeedBroadcastRespondUpdateDelete() {
         FoodNeed need = new FoodNeed();
         need.setCategory(FoodCategory.PRODUCE);
         need.setQuantity(30);
-        need.setDescription("JUNIT vegetables for soup kitchen");
+        need.setDescription("CHECK vegetables for soup kitchen");
         need.setNeededBy(LocalDate.now().plusDays(2));
         assertTrue(needs.postNeed(coordinator, need) >= 1, "sent to at least one supplier enterprise");
         deleteNeedLater(need.getId());
@@ -103,8 +99,8 @@ class ClaimWorkflowTest extends DatabaseTestBase {
         Organization shelter = new OrganizationDao().findAll().stream()
                 .filter(o -> o.getName().equals("Hope Shelter")).findFirst().orElseThrow();
         UserAccount u = new UserAccount();
-        u.setUsername("junit_coord2");
-        u.setFullName("JUnit Shelter Coordinator");
+        u.setUsername("check_coord2");
+        u.setFullName("Check Shelter Coordinator");
         u.setRoleType(RoleType.CHARITY_COORDINATOR);
         u.setOrganizationId(shelter.getId());
         u.setPasswordHash(PasswordUtil.hash("secret1"));

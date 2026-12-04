@@ -1,9 +1,9 @@
 package edu.neu.foodrescue;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static edu.neu.foodrescue.Check.assertEquals;
+import static edu.neu.foodrescue.Check.assertFalse;
+import static edu.neu.foodrescue.Check.assertThrows;
+import static edu.neu.foodrescue.Check.assertTrue;
 
 import edu.neu.foodrescue.model.Expirable;
 import edu.neu.foodrescue.model.FoodItem;
@@ -15,13 +15,11 @@ import edu.neu.foodrescue.model.workrequest.FoodItemRequest;
 import edu.neu.foodrescue.model.workrequest.WorkRequest;
 import java.time.LocalDateTime;
 import java.util.List;
-import org.junit.jupiter.api.Test;
 
 /** WR1: Store Staff posts, Supplier Manager approves / rejects, edits go back for approval. */
-class ListingWorkflowTest extends DatabaseTestBase {
+public class ListingWorkflowChecks extends DatabaseTestBase {
 
-    @Test
-    void postApproveEditRejectResubmit() {
+    public void postApproveEditRejectResubmit() {
         FoodItem f = postListing("croissants", FoodCategory.BAKERY, 12, "items", 1, false);
         assertEquals(FoodStatus.PENDING_APPROVAL, f.getStatus());
         assertEquals(Expirable.Urgency.RED, f.getUrgency(), "under 2 hours left is red");
@@ -56,8 +54,7 @@ class ListingWorkflowTest extends DatabaseTestBase {
         assertEquals(3, requestDao.findByFoodItem(f.getId(), RequestType.DONATION_LISTING).size(), "resubmitted");
     }
 
-    @Test
-    void expiredListingCannotBeApproved() {
+    public void expiredListingCannotBeApproved() {
         FoodItem f = postListing("old soup", FoodCategory.PREPARED_MEAL, 3, "liters", 1, false);
         f.setPickupDeadline(LocalDateTime.now().minusMinutes(5));
         foodDao.update(f);
@@ -66,8 +63,7 @@ class ListingWorkflowTest extends DatabaseTestBase {
         assertEquals(FoodStatus.EXPIRED, foodDao.findById(f.getId()).getStatus());
     }
 
-    @Test
-    void claimedItemsAreLocked() {
+    public void claimedItemsAreLocked() {
         FoodItem f = postListing("locked bread", FoodCategory.BAKERY, 5, "loaves", 4, true);
         foodDao.updateStatus(f.getId(), FoodStatus.CLAIMED);
         FoodItem claimed = foodDao.findById(f.getId());
