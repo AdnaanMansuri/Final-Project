@@ -48,6 +48,24 @@ Listings past their deadline (and needs past their date) expire automatically at
 | Charity Manager | Claim Approvals (WR2), Impact Dashboard, Request Tracking, Coordinator Accounts |
 | Charity Coordinator | Available Food (filter + claim), Food Needs (CRUD), My Requests |
 
+## Screenshots
+
+Every screen of the running app (generated from the real Swing UI with demo data by
+`src/test/java/edu/neu/foodrescue/ScreenshotTool.java`, which deletes the demo data afterwards).
+CRUD activity in MySQL Workbench: [`docs/screenshots/database/`](docs/screenshots/database/).
+
+| | |
+|---|---|
+| **Login**<br>![Login](docs/screenshots/app/01-login.png) | **System Admin - Network Overview**<br>![System Admin - Network Overview](docs/screenshots/app/02-system-admin-network-overview.png) |
+| **System Admin - Enterprises**<br>![System Admin - Enterprises](docs/screenshots/app/03-system-admin-enterprises.png) | **System Admin - Organizations**<br>![System Admin - Organizations](docs/screenshots/app/04-system-admin-organizations.png) |
+| **System Admin - User Accounts**<br>![System Admin - User Accounts](docs/screenshots/app/05-system-admin-user-accounts.png) | **Supplier Manager - Listing Approvals**<br>![Supplier Manager - Listing Approvals](docs/screenshots/app/06-supplier-manager-listing-approvals.png) |
+| **Supplier Manager - Food Claims**<br>![Supplier Manager - Food Claims](docs/screenshots/app/07-supplier-manager-food-claims.png) | **Supplier Manager - Food Needs**<br>![Supplier Manager - Food Needs](docs/screenshots/app/08-supplier-manager-food-needs.png) |
+| **Supplier Manager - Staff Accounts**<br>![Supplier Manager - Staff Accounts](docs/screenshots/app/09-supplier-manager-staff-accounts.png) | **Store Staff - My Listings**<br>![Store Staff - My Listings](docs/screenshots/app/10-store-staff-my-listings.png) |
+| **Store Staff - Pickups**<br>![Store Staff - Pickups](docs/screenshots/app/11-store-staff-pickups.png) | **Charity Manager - Claim Approvals**<br>![Charity Manager - Claim Approvals](docs/screenshots/app/12-charity-manager-claim-approvals.png) |
+| **Charity Manager - Impact Dashboard**<br>![Charity Manager - Impact Dashboard](docs/screenshots/app/13-charity-manager-impact-dashboard.png) | **Charity Manager - Request Tracking**<br>![Charity Manager - Request Tracking](docs/screenshots/app/14-charity-manager-request-tracking.png) |
+| **Charity Manager - Coordinator Accounts**<br>![Charity Manager - Coordinator Accounts](docs/screenshots/app/15-charity-manager-coordinator-accounts.png) | **Charity Coordinator - Available Food**<br>![Charity Coordinator - Available Food](docs/screenshots/app/16-charity-coordinator-available-food.png) |
+| **Charity Coordinator - Food Needs**<br>![Charity Coordinator - Food Needs](docs/screenshots/app/17-charity-coordinator-food-needs.png) | **Charity Coordinator - My Requests**<br>![Charity Coordinator - My Requests](docs/screenshots/app/18-charity-coordinator-my-requests.png) |
+
 ## Design diagrams
 
 Sources are PlantUML files in [`docs/diagrams/`](docs/diagrams/) (rendered with the PlantUML jar
@@ -97,6 +115,7 @@ admin CRUD with cascade delete, the WR1 listing workflow, and the WR2 -> WR3 -> 
 including competing claims. In NetBeans, right-click `RunAllChecks.java` and choose **Run File**;
 it prints PASS / FAIL for each check. Each check deletes the rows it creates.
 If MySQL is not running it prints SKIPPED.
+`ScreenshotTool.java` (same folder, **Run File**) regenerates every app screenshot in `docs/screenshots/app/`.
 
 ## Demo accounts (password: `password123`)
 

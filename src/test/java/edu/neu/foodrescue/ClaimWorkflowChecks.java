@@ -47,6 +47,7 @@ public class ClaimWorkflowChecks extends DatabaseTestBase {
                 () -> claims.requestClaim(coordinator, id, LocalDateTime.now().plusHours(1), ""), "duplicate claim");
 
         FoodClaimRequest wr3a = claims.approveClaim(charityManager, requestDao.findById(wr2a.getId()), "OK");
+        assertEquals("Dinner | OK", requestDao.findById(wr3a.getId()).getMessage(), "notes copied once into WR3");
         FoodClaimRequest wr3b = claims.approveClaim(charityManager, requestDao.findById(wr2b.getId()), "");
         assertTrue(wr3a.isInterEnterprise());
         assertEquals(2, requestDao.findInbox(supplierManager.getId(), supplierManager.getEnterpriseId(),

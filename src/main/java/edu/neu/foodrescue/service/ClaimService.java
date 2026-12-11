@@ -58,6 +58,7 @@ public class ClaimService {
         }
         validatePickupTime(item, wr2.getPickupTime());
 
+        String coordinatorNote = wr2.getMessage(); // read before approve() appends the manager's note
         wr2.approve(note);
         wr2.setReceiverId(charityManager.getId());
         requestDao.update(wr2);
@@ -69,7 +70,7 @@ public class ClaimService {
         wr3.setFoodItemId(item.getId());
         wr3.setCharityOrgId(wr2.getCharityOrgId());
         wr3.setPickupTime(wr2.getPickupTime());
-        wr3.setMessage(joinNotes(wr2.getMessage(), note));
+        wr3.setMessage(joinNotes(coordinatorNote, note));
         try {
             requestDao.create(wr3);
         } catch (DataAccessException e) {
