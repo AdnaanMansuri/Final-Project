@@ -104,9 +104,9 @@ public class AvailableFoodPanel extends JPanel implements Refreshable {
         top.add(UIStyle.subtitle("Food available for rescue"), BorderLayout.WEST);
         JPanel filters = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         filters.setOpaque(false);
-        filters.add(new JLabel("Category"));
+        filters.add(filterLabel("Category"));
         filters.add(categoryFilter);
-        filters.add(new JLabel("Avoid allergen"));
+        filters.add(filterLabel("Avoid allergen"));
         filters.add(allergenFilter);
         JButton apply = UIStyle.secondaryButton("Filter");
         apply.addActionListener(e -> fillTable());
@@ -127,6 +127,12 @@ public class AvailableFoodPanel extends JPanel implements Refreshable {
         add(new JScrollPane(table), BorderLayout.CENTER);
         add(bottom, BorderLayout.SOUTH);
         refresh();
+    }
+
+    private static JLabel filterLabel(String text) {
+        JLabel l = new JLabel(text);
+        l.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4)); // room so the last letter is not clipped
+        return l;
     }
 
     @Override
