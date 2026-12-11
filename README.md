@@ -52,7 +52,7 @@ Listings past their deadline (and needs past their date) expire automatically at
 
 Every screen of the running app (generated from the real Swing UI with demo data by
 `src/test/java/edu/neu/foodrescue/ScreenshotTool.java`, which deletes the demo data afterwards).
-CRUD activity in MySQL Workbench: [`docs/screenshots/database/`](docs/screenshots/database/).
+**CRUD activity in MySQL Workbench** (create, read, update, delete and the WR1 -> WR2 -> WR3 chain across both enterprises): [`docs/screenshots/database/`](docs/screenshots/database/README.md).
 
 | | |
 |---|---|

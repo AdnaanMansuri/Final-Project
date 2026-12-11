@@ -1,28 +1,44 @@
-# CRUD screenshots in MySQL Workbench
+# CRUD activity in MySQL Workbench
 
-Each step: do the action in the app, then run the query from
-[`database/crud-demo-queries.sql`](../../../database/crud-demo-queries.sql) in MySQL Workbench and
-take a screenshot that shows **the app and the Workbench result grid** (or two screenshots).
-Save them in this folder with the file names below.
+Screenshots of the `food_rescue` database in **MySQL Workbench** while the application created, read,
+updated and deleted data, including the work requests that move between the two enterprises.
+The queries are in [`database/crud-demo-queries.sql`](../../../database/crud-demo-queries.sql)
+(Q0-Q6; every table is schema-qualified, so each query runs on its own with Ctrl+Enter).
 
-**Connect Workbench once:** `+` next to *MySQL Connections* → Hostname `localhost`, Port `3306`,
-Username `foodapp`, Password `foodapp123` (Store in Vault) → OK. Open the connection, then
-*File > Open SQL Script* → `database/crud-demo-queries.sql`. Put the cursor on a query and press
-**Ctrl+Enter** to run only that query.
+| # | Operation | Query | What the result shows |
+|---|---|---|---|
+| 01 | **CREATE** | Q2 | Store Staff posted *Bagels*: a new `DONATION_LISTING` (WR1) work request, `PENDING`, sent by Lee Chen |
+| 02 | **CREATE** | Q0 | The new `food_item` row *Bagels* (`PENDING_APPROVAL`) with its WR1 request |
+| 03 | **READ** | Q4 | The ecosystem: 2 enterprises (SUPPLIER, CHARITY) and their 4 organizations |
+| 04 | **UPDATE** | Q0 | Supplier Manager approved WR1: *Bagels* is `AVAILABLE`, WR1 `ACCEPTED`; a second item *Old muffins* was created |
+| 05 | **DELETE** + work-request chain | Q0 | *Old muffins* is gone (deleted). *Bagels* is `PICKED_UP` with WR1 `ACCEPTED`, WR2 `CLAIM_APPROVAL` `ACCEPTED` (Charity Coordinator Jordan Ellis), WR3 `FOOD_CLAIM` `COMPLETED` (Charity Manager Priya Shah -> supplier enterprise) |
+| 06 | **READ** (aggregate) | Q6 | What the Impact Dashboard reads: Greater Boston Food Bank rescued 30 units of bakery food in 1 pickup |
 
-All app passwords are `password123`.
+### 01 - Create: WR1 work request
+![Create work request](01-create-wr1-request.png)
 
-| # | Do this in the app | Run | Screenshot shows | Save as |
-|---|---|---|---|---|
-| 1 | Log in as **staff1** → My Listings → fill *Item name* `Bagels`, *Quantity* `30`, *Unit* `items` → **Add** | Q1 and Q2 | new `food_item` row with status `PENDING_APPROVAL` and a new `DONATION_LISTING` (WR1) row `PENDING` - **CREATE** | `01-create-listing.png` |
-| 2 | (no app action) | Q4 and Q3 | enterprises, organizations and users - **READ** | `02-read-ecosystem.png` |
-| 3 | Log out → log in as **smanager** → Listing Approvals → select Bagels → **Approve** | Q1 and Q2 | food status `AVAILABLE`, WR1 `ACCEPTED` with resolve date - **UPDATE** | `03-update-approve-wr1.png` |
-| 4 | Log in as **staff1** → My Listings → select Bagels → change Quantity to `25` → **Update** | Q1 | quantity `25.00`, status back to `PENDING_APPROVAL` - **UPDATE** | `04-update-listing.png` |
-| 5 | Still staff1 → post a second item `Old muffins` → select it → **Delete** → Yes | Q1 (before and after) | the row is gone - **DELETE** | `05-delete-listing.png` |
-| 6 | Log in as **admin** → User Accounts → add user `coord2`, *Full name* `Alex Kim`, password `password123`, role *Charity Coordinator*, org *Hope Shelter* → **Add** | Q3 | new `user_account` row - **CREATE** | `06-create-user.png` |
-| 7 | admin → select `coord2` → change *Full name* to `Alex Kim-Lee` → **Update** | Q3 | changed name - **UPDATE** | `07-update-user.png` |
-| 8 | admin → select `coord2` → **Delete** → Yes | Q3 | row gone - **DELETE** | `08-delete-user.png` |
-| 9 | Run the whole rescue: smanager approves Bagels again → **coord1** Available Food → Claim (pickup in 1 h) → **cmanager** Claim Approvals → Approve → **smanager** Food Claims → Accept → **staff1** Pickups → Mark as Picked Up | Q2 and Q6 | WR2 `ACCEPTED`, WR3 `COMPLETED` across both enterprises, rescued totals - **inter-enterprise work requests** | `09-work-request-chain.png` |
-| 10 | **coord1** → Food Needs → add `Produce`, `40`, `Vegetables for soup kitchen` → **Add**; then **smanager** → Food Needs → select it → **We can help** | Q5 | `food_need` row + WR4 `ACCEPTED` | `10-food-need-wr4.png` |
+### 02 - Create: food item with its WR1
+![Create food item](02-create-food-item.png)
 
-**Reset to the clean demo data afterwards (optional):** `docker compose down -v` then `docker compose up -d`.
+### 03 - Read: enterprises and organizations
+![Read enterprises and organizations](03-read-enterprises-organizations.png)
+
+### 04 - Update: listing approved (WR1 accepted)
+![Update approve listing](04-update-approve-listing.png)
+
+### 05 - Delete, and the WR1 -> WR2 -> WR3 chain across both enterprises
+![Delete and work request chain](05-delete-and-work-request-chain.png)
+
+### 06 - Read: rescued totals per charity
+![Rescued totals](06-read-rescued-totals.png)
+
+## How to reproduce
+
+1. `docker compose up -d`, then in Workbench connect to `localhost:3306` (user `root`, password from
+   `docker-compose.yml`) and open `database/crud-demo-queries.sql`.
+2. In the app (all passwords `password123`): **staff1** posts an item -> run Q0 (create);
+   **smanager** approves it in *Listing Approvals* -> Q0 (update); **staff1** deletes a listing -> Q0 (delete);
+   **coord1** claims, **cmanager** approves, **smanager** accepts the claim, **staff1** marks it picked up -> Q0 and Q6.
+3. User-account CRUD works the same way from the System Admin's *User Accounts* tab -> Q3.
+
+Reset to the clean demo data: `docker compose down -v` then `docker compose up -d`.
